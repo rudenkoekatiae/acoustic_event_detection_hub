@@ -40,7 +40,7 @@
 #include "cy_pdl.h"
 #include "audio.h"
 #include <math.h>
-
+#include "alert_logic.h"
 /******************************************************************************
  * Macros
  *****************************************************************************/
@@ -306,8 +306,24 @@ cy_rslt_t pdm_data_process(void)
                     }
                 }
 
-                if(max_score >= OUTPUT_THRESHOLD_SCORE)
                 {
+                    static int alarm_count = 0;
+                    static alert_event_t last_alarm;
+                    alert_event_t ev;
+
+                    if (alert_logic_update(label_scores, IMAI_DATA_OUT_COUNT, label_text, &ev))
+                    {
+                        last_alarm = ev;
+                        alarm_count++;
+                    }
+
+                    printf("\r\nAlarms: %d   Last: %-11s (%.2f)\033[K\r\n",
+                           alarm_count,
+                           alarm_count ? last_alarm.label : "-",
+                           alarm_count ? last_alarm.prob  : 0.0f);
+                }
+
+                if(max_score >= OUTPUT_THRESHOLD_SCORE)                {
                     printf("\n\nOutput: %-10s\r\n", label_text[best_label]);
                 }
                 else

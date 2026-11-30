@@ -46,6 +46,7 @@
 #include "retarget_io_init.h"
 
 #include "audio.h"
+#include "alert_logic.h"
 #endif /* ML_DEEPCRAFT_CM55 */
 
 /*******************************************************************************
@@ -121,6 +122,7 @@ static cy_rslt_t system_init(void)
 
     /* Initialize DEEPCRAFT pre-processing library */
     IMAI_init();
+    alert_logic_init();
 
     /* Configure PDM, PDM clocks, and PDM event */
     result = pdm_init();
