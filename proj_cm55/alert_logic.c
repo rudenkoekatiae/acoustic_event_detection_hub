@@ -6,8 +6,8 @@ static int confirm_counter;
 static int cooldown_counter;
 void alert_logic_init(void)
 {
-    last_class_id    = BACKGROUND_CLASS_ID;
-    confirm_counter  = 0;
+    last_class_id = BACKGROUND_CLASS_ID;
+    confirm_counter = 0;
     cooldown_counter = 0;
 }
 bool alert_logic_update(const float *scores, int count,
@@ -18,20 +18,20 @@ bool alert_logic_update(const float *scores, int count,
         cooldown_counter--;
     }
 
-    int   best_id   = 0;
+    int best_id = 0;
     float best_prob = scores[0];
     for (int i = 1; i < count; i++)
     {
         if (scores[i] > best_prob)
         {
             best_prob = scores[i];
-            best_id   = i;
+            best_id = i;
         }
     }
 
     if ((best_id == BACKGROUND_CLASS_ID) || (best_prob < ALERT_THRESHOLD))
     {
-        last_class_id   = BACKGROUND_CLASS_ID;
+        last_class_id = BACKGROUND_CLASS_ID;
         confirm_counter = 0;
         return false;
     }
@@ -42,7 +42,7 @@ bool alert_logic_update(const float *scores, int count,
     }
     else
     {
-        last_class_id   = best_id;
+        last_class_id = best_id;
         confirm_counter = 1;
     }
 
@@ -51,12 +51,12 @@ bool alert_logic_update(const float *scores, int count,
         if (event != NULL)
         {
             event->class_id = best_id;
-            event->label    = labels[best_id];
-            event->prob     = best_prob;
+            event->label = labels[best_id];
+            event->prob = best_prob;
         }
 
         cooldown_counter = ALERT_COOLDOWN_OUTPUTS;
-        confirm_counter  = 0;
+        confirm_counter = 0;
         return true;
     }
 

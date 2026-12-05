@@ -41,6 +41,7 @@
 #include "audio.h"
 #include <math.h>
 #include "alert_logic.h"
+#include "alert_notify.h"
 /******************************************************************************
  * Macros
  *****************************************************************************/
@@ -315,6 +316,7 @@ cy_rslt_t pdm_data_process(void)
                     {
                         last_alarm = ev;
                         alarm_count++;
+                        alert_notify_send(&ev);
                     }
 
                     printf("\r\nAlarms: %d   Last: %-11s (%.2f)\033[K\r\n",
@@ -323,7 +325,8 @@ cy_rslt_t pdm_data_process(void)
                            alarm_count ? last_alarm.prob  : 0.0f);
                 }
 
-                if(max_score >= OUTPUT_THRESHOLD_SCORE)                {
+                if(max_score >= OUTPUT_THRESHOLD_SCORE)
+                {
                     printf("\n\nOutput: %-10s\r\n", label_text[best_label]);
                 }
                 else
