@@ -8,6 +8,7 @@ import numpy as np
 import pandas as pd
 import soundfile as sf
 
+import augment
 from classes import BACKGROUND, TARGET_CLASSES, esc50_label, esc50_split, us8k_label, us8k_split
 
 LABEL_HEADER = "Time(Seconds),Length(Seconds),Label(string),Confidence(double),Comment(string)\n"
@@ -119,6 +120,7 @@ def main():
     parser.add_argument("--background-ratio", type = int, default = 2)
     parser.add_argument("--seed", type = int, default = 42)
     parser.add_argument("--no-deepcraft-labels", dest = "deepcraft_labels", action = "store_false")
+    augment.add_arguments(parser)
     args = parser.parse_args()
 
     if args.esc50 is None and args.us8k is None:
@@ -134,7 +136,10 @@ def main():
     print(f"source clips: {len(items)}")
 
     args.out.mkdir(parents = True, exist_ok = True)
+    augment.clear_old(args.out)
     rows = process(items, args.out, args)
+    if args.augment:
+        rows += augment.augment_train(rows, args.out, args, normalize, write_label_file)
     manifest = pd.DataFrame(rows)
     manifest.to_csv(args.out / "manifest.csv", index = False)
 

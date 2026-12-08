@@ -157,3 +157,4 @@ data/
 __pycache__/
 .env
 tools/bot/subscribers.json
+.venv/

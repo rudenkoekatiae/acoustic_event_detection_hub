@@ -41,6 +41,14 @@ UrbanSound8K треба завантажити вручну (https://urbansoundd
 
 Результат `data/processed/<split>/<class>/*.wav` + `.label` поруч з кожним файлом (формат DEEPCRAFT Studio) + `manifest.csv`. Спліти: ESC-50 fold 4 = val, fold 5 = test; UrbanSound8K fold 9 = val, fold 10 = test. Тихі вікна подійних класів відкидаються (`--silence-db`), фон обмежується `--background-ratio` відносно кількості подійних кліпів.
 
+### Аугментація
+
+`--augment` доповнює подійні класи **тільки в train** до розміру найбільшого подійного класу (але не більше ніж у `--augment-max-factor` = 4 рази). Кожне нове вікно: реальне train-вікно класу → зсув у часі (до `--aug-max-shift` 0.3 с, подія не обрізається більше ніж наполовину) → з імовірністю 0.5 pitch shift до ±`--aug-pitch` 1 півтон → змішування з випадковим train-фоном при SNR від `--aug-snr-min` 0 до `--aug-snr-max` 20 дБ. Файли `aug_*.wav` пишуться поруч з оригіналами, в `manifest.csv` колонка `augment` вказує джерело, фон і SNR. Val і test не змінюються.
+
+```
+python prepare_datasets.py --esc50 data/raw/ESC-50-master --out data/processed --augment
+```
+
 `features.npz` містить `log_mel` (N, 40, 63), `mfcc` (N, 13, 63), `y`, `split`, `classes` - для швидких експериментів поза DEEPCRAFT.
 
 ## Telegram-бот
